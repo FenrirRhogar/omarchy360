@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- LINE 3-4: **PHONES** role for OUT 3 and OUT 4. FOLLOW MIX 1-2 copies the mix
+  before the hardware monitor knob, which made line outputs far louder than the
+  speakers. PHONES caps the level (−36 dB on switch, −24 dB limit), holds it
+  there whoever sets it, and going back to speakers asks first and ramps up
+  slowly. Turning FOLLOW on also caps the output at −20 dB first.
+- LINE 3-4: a toggle joins OUT 3 and OUT 4 into **one stereo output** (one
+  FOLLOW, level and role for both jacks) or keeps them as two mono outputs.
+  MONO only shows when joined; split outputs get a CUT each.
+- Double-click on a slider resets inside its range (it could go past the end).
+- FOLLOW MIX 1-2 is read from `st.follow` as douze now stores it, with a
+  fallback to `bus_modes` for older douze.
+
 - README: douze's API now answers only the desktop user (douze `9af049d`,
   after a marketplace review pointed out that other local users and web pages
   could reach it). Use that douze or later.

@@ -89,7 +89,7 @@ Item {
     var taken = Object.assign({}, st && st.ui && st.ui.dirFollow ? st.ui.dirFollow : {})
     api({ cmd: "dir", ch: ch, on: on })
     if (on) {
-      var off = busOutputs.filter(m => st && st.bus_modes && st.bus_modes[m] && st.bus_modes[m].follow === true)
+      var off = busOutputs.filter(m => Ssl.busMode(st, m, "follow") === true)
       off.forEach(m => api({ cmd: "bus", bus: m, mode: "follow", on: false }))
       if (off.length) taken[ch] = off
     } else if (taken[ch]) {

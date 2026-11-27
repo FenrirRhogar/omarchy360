@@ -77,7 +77,7 @@ RowLayout {
       }
       onPressed: mouse => apply(mouse.x)
       onPositionChanged: mouse => { if (pressed) apply(mouse.x) }
-      onDoubleClicked: root.moved(root.reset)
+      onDoubleClicked: root.moved(root.clampStep(root.reset))
       onWheel: wheel => root.moved(root.clampStep(root.shown + (wheel.angleDelta.y > 0 ? root.step : -root.step)))
     }
   }

@@ -162,6 +162,18 @@ var APP_TARGETS = [["SPK", "spk"], ["HP A", "hpa"], ["HP B", "hpb"], ["L 3-4", "
 var AUX_BUSES = ["hpa", "hpb", "line34"]
 var SPARE_PAIRS = ["pb34", "pb56", "pb78"]
 
+// Line 3-4 as one stereo output (one FOLLOW, level and role for both jacks) or
+// two mono ones. `masters` lists every card instance a row has to drive.
+function line34Stereo(st) {
+  return !!(st && st.ui && st.ui.line34Mode === "stereo")
+}
+
+function busRows(st, bus, hasLine4) {
+  if (bus.id === "line34" && hasLine4 && line34Stereo(st))
+    return [{ master: "line34", masters: ["line34", "line4"], label: "OUT 3-4" }]
+  return busOutputs(bus, hasLine4).map(o => ({ master: o.master, masters: [o.master], label: o.label }))
+}
+
 function dirOn(st, pair) {
   return !!(st && st.dir && st.dir[pair])
 }
@@ -190,6 +202,10 @@ function pairTargets(st, pair, splitLine) {
 }
 
 function busMode(st, master, mode) {
+  // FOLLOW MIX 1-2 lives in st.follow since douze 7820acd; older douze kept it
+  // in st.bus_modes with CUT and MONO, so fall back to that.
+  if (mode === "follow" && st && st.follow && st.follow[master] !== undefined)
+    return !!st.follow[master]
   var m = st && st.bus_modes && st.bus_modes[master] ? st.bus_modes[master][mode] : undefined
   return m === undefined ? undefined : !!m
 }
@@ -307,4 +323,13 @@ function cycle(list, current, delta) {
 function fmtPan(pos) {
   var v = Math.round(Number(pos) || 0)
   return v === 0 ? "C" : v < 0 ? "L" + (-v) : "R" + v
+}
+
+// What an output feeds. FOLLOW copies MIX 1-2 *before* the hardware monitor
+// knob, so a pair of headphones on OUT 3/4 hears the full mix: PHONES caps it.
+var ROLES = { monitors: { safe: -20, max: 12 }, phones: { safe: -36, max: -24 } }
+
+function outRole(st, master) {
+  var r = st && st.ui && st.ui.outRole ? st.ui.outRole[master] : undefined
+  return r === "phones" ? "phones" : "monitors"
 }

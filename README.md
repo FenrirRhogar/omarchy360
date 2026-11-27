@@ -70,8 +70,10 @@ usual. The **apps** page talks to PipeWire directly.
 - **Cue mixes**: HP A, HP B and Line 3-4 each have their own mix. Pick a bus at
   the top and the faders become that bus's sends, each with its own **pan**.
   The **AUX bar** sets the bus's
-  **FOLLOW MIX 1-2**, **CUT**, **MONO** and level. Line 3-4 are two mono outputs,
-  so **OUT 3** and **OUT 4** each get their own FOLLOW and level.
+  **FOLLOW MIX 1-2**, **CUT**, **MONO** and level. Line 3-4 are two mono outputs:
+  by default **OUT 3** and **OUT 4** each get their own FOLLOW, CUT and level, or
+  join them into one stereo output. Either can be marked **PHONES**, which limits
+  the level.
 - **Monitor section**: Monitor / HP A / HP B / Line 3-4 meters, monitor level,
   **DIM**, **CUT**, **MONO**, **ØL** (invert left), **ALT**, **TALK**,
   **ALT SPK** (outputs 3-4 as alternate speakers), dim level and ALT trim.
@@ -325,9 +327,25 @@ The **AUX bar** under the row controls the selected bus:
 - **CUT** and **MONO** mute or mono-sum that output only.
 - **level**: the bus output level (−60 … +12 dB).
 - On **LINE 3-4** the bar has two rows, **OUT 3** and **OUT 4**, each with its
-  own FOLLOW and level: the card treats outputs 3 and 4 as separate mono
+  own FOLLOW, CUT and level: the card treats outputs 3 and 4 as separate mono
   outputs. For example, OUT 3 can follow the main mix (left side) while OUT 4
-  plays its own cue mix (the right-side sends). CUT and MONO act on the pair.
+  plays its own cue mix (the right-side sends). The toggle on the bar header
+  (`(3) (4)` ↔ `(3 4)`) joins them into **one stereo output**: a single OUT 3-4
+  row whose FOLLOW, level and PHONES drive both jacks, with CUT and MONO in the
+  header acting on the pair. MONO (sum L+R) only exists when they are joined,
+  since independent mono outputs have nothing to sum. The choice is stored in
+  douze's `ui` store, so it follows profiles. Needs a douze with `line4` and `ui`.
+- **PHONES** (OUT 3 / OUT 4): FOLLOW copies MIX 1-2 *before* the hardware
+  monitor knob, so a pair of headphones on a line output hears the full mix and
+  can be very loud. Marking an output PHONES caps its level at −36 dB when it is
+  switched on or when FOLLOW is turned on, and limits it to −24 dB at all times
+  (slider, wheel, double-click and anything else that sets it are held to it).
+  Going back to speakers asks for confirmation, lifts the limit and raises the
+  level 1 dB every 0.25 s to the level the output had before. The limits are in
+  `ROLES` in `Ssl.js`. Line outputs have no headphone amplifier, so use a
+  headphone amp or high-impedance headphones.
+- **FOLLOW** without PHONES: turning it on first caps the output at −20 dB if
+  it was higher or never set.
 
 ### Monitoring column
 
