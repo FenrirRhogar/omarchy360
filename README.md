@@ -106,6 +106,8 @@ mixer, so only these levels change it. The MIC strip has the **TALK** key and th
 mic meter. Levels are stored and sent again whenever douze starts. Needs a douze
 with the `talkback` command.
 
+![Omarchy360 talkback page](docs/talkback.png)
+
 ### Opening the mixer
 
 - the three-fader icon in the bar (click again to close);
