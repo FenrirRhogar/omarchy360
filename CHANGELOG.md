@@ -5,8 +5,7 @@
 - **Talkback page** (tab 3): level (−60 … +12 dB) and on/off for the built-in
   mic on each output (HP A, HP B, LINE 3-4 or OUT 3 / OUT 4), through douze's new
   `talkback` command (sub 06, control 8). HP A right no longer comes out about
-  19 dB louder than the left. Tested on a card for every output side except
-  HP A left.
+  19 dB louder than the left. Tested on a card for every output side.
 - LINE 3-4 split: OUT 3 and OUT 4 get their own meter bar in the monitoring
   column and their own talkback strip. The stereo/mono toggle sits at the right
   of the header, after CUT and MONO.
