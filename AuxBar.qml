@@ -126,7 +126,7 @@ Rectangle {
         text: root.isMix
           ? "main mix → monitor outs (level and keys on the right) · HP A, HP B and LINE 3-4 copy it while FOLLOW is on"
           : !root.canModes ? "FOLLOW / CUT / MONO need a newer douze"
-          : root.following === root.outputs.length ? "copies MIX 1-2 · faders below unused"
+          : root.following === root.outputs.length ? "copies MIX 1-2 · faders below mirror it (locked)"
           : root.following > 0 ? "out " + root.outputs.filter((o, i) => root.follows[i] === true).map(o => o.label.split(" ")[1]).join(", ")
               + " copies MIX 1-2 · faders below feed the other"
           : root.follows.some(f => f === false) ? "own cue mix · faders below = sends"
@@ -136,13 +136,6 @@ Rectangle {
         font.pixelSize: root.term.small
       }
 
-      LinkToggle {
-        visible: root.canLine34Mode
-        term: root.term
-        size: root.term.small
-        linked: root.stereoOut
-        onToggled: root.setLine34Mode(!root.stereoOut)
-      }
       // On a split LINE 3-4 the outputs are independent: CUT moves to each
       // row and MONO (sum L+R) has nothing to sum. Grouped, both drive the pair.
       ModeKey {
@@ -154,6 +147,13 @@ Rectangle {
         mode: "mono"; text: "MONO"
         show: !root.canLine34Mode || root.stereoOut
         masters: root.stereoOut ? ["line34", "line4"] : [root.bus.master]
+      }
+      LinkToggle {
+        visible: root.canLine34Mode
+        term: root.term
+        size: root.term.small
+        linked: root.stereoOut
+        onToggled: root.setLine34Mode(!root.stereoOut)
       }
     }
 

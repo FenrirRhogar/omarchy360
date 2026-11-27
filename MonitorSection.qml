@@ -73,7 +73,7 @@ ColumnLayout {
     spacing: 8
 
     Repeater {
-      model: Ssl.BUS_METERS
+      model: Ssl.busMeters(root.st, root.douze.has("line4"))
       ColumnLayout {
         id: busMeter
         required property var modelData

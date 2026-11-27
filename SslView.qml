@@ -23,7 +23,7 @@ Item {
   // An aux bus with FOLLOW MIX 1-2 on copies the main mix: its sends are unused.
   readonly property bool following: bus !== "mix"
     && Ssl.busOutputs(busInfo, client.has("line4")).every(o => Ssl.busMode(client.st, o.master, "follow") === true)
-  readonly property var tabNames: ["mixer", "apps"]
+  readonly property var tabNames: ["mixer", "apps", "talkback"]
 
   signal closeRequested()
   signal focusRequested()     // a text field is done; give keys back to the view
@@ -37,8 +37,8 @@ Item {
 
   function handleKey(event) {
     if (event.key === Qt.Key_Escape) { root.closeRequested(); return true }
-    if (event.key === Qt.Key_1 || event.key === Qt.Key_2) { root.tab = event.key - Qt.Key_1; return true }
-    if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { root.tab = 1 - root.tab; return true }
+    if (event.key === Qt.Key_1 || event.key === Qt.Key_2 || event.key === Qt.Key_3) { root.tab = event.key - Qt.Key_1; return true }
+    if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { root.tab = (root.tab + (event.key === Qt.Key_Backtab ? 2 : 1)) % 3; return true }
     if (root.tab === 0 && event.key === Qt.Key_Left) { root.busIndex = (root.busIndex + 3) % 4; return true }
     if (root.tab === 0 && event.key === Qt.Key_Right) { root.busIndex = (root.busIndex + 1) % 4; return true }
     return false
@@ -248,12 +248,20 @@ Item {
       active: root.active && root.tab === 1
     }
 
+    TalkbackPage {
+      visible: root.tab === 2
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      term: root.term
+      douze: client
+    }
+
     Text {
       Layout.fillWidth: true
       elide: Text.ElideRight
       text: root.tab === 0 && client.active && !client.online
         ? "douze is not running: systemctl --user start douze (setup: see the plugin README)"
-        : "1-2/tab page · ←/→ fader bus · drag/scroll faders · dbl-click = 0 dB · super+alt+m toggle · esc close"
+        : "1-3/tab page · ←/→ fader bus · drag/scroll faders · dbl-click = 0 dB · super+alt+m toggle · esc close"
       color: root.tab === 0 && client.active && !client.online ? root.term.urgent : root.term.dim
       font.family: root.term.font
       font.pixelSize: root.term.small

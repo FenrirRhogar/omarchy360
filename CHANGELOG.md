@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Talkback page** (tab 3): level (−60 … +12 dB) and on/off for the built-in
+  mic on each output (HP A, HP B, LINE 3-4 or OUT 3 / OUT 4), through douze's new
+  `talkback` command (sub 06, control 8). HP A right no longer comes out about
+  19 dB louder than the left. Only HP A right is tested on a card.
+- LINE 3-4 split: OUT 3 and OUT 4 get their own meter bar in the monitoring
+  column and their own talkback strip. The stereo/mono toggle sits at the right
+  of the header, after CUT and MONO.
+- A bus that follows MIX 1-2 shows the main mix's levels, pan and on/off on its
+  strips (locked) instead of its unused sends.
+- Analog 1-2 are labelled "combo · hi-z" and Analog 3-4 "combo".
 - LINE 3-4: **PHONES** role for OUT 3 and OUT 4. FOLLOW MIX 1-2 copies the mix
   before the hardware monitor knob, which made line outputs far louder than the
   speakers. PHONES caps the level (−36 dB on switch, −24 dB limit), holds it

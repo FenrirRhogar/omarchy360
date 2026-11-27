@@ -14,28 +14,32 @@ Rectangle {
   required property var douze
   required property var strip       // entry of Ssl.strips()
   property string bus: "mix"
-  property bool following: false    // aux bus follows MIX 1-2: sends unused
+  property bool following: false    // aux bus follows MIX 1-2: shows the main mix, locked
 
   readonly property var st: douze.st
   readonly property var ids: strip.ids
   readonly property string first: ids[0]
   readonly property var c: Ssl.channel(st, first)
   readonly property bool inMix: bus === "mix"
-  readonly property var level: Ssl.level(st, first, bus)
+  // A following bus plays the main mix, so the strip shows MIX 1-2's values
+  // (fader, pan, on/off) read-only instead of the bus's unused sends.
+  readonly property string viewBus: following ? "mix" : bus
+  readonly property bool viewMix: viewBus === "mix"
+  readonly property var level: Ssl.level(st, first, viewBus)
   readonly property bool dirOn: !!(st && st.dir && st.dir[first])
   // With DIR on, this pair goes 1:1 (0 dB) to its own bus: on that bus's
   // view the strip's level is the DIR itself, so it isn't adjustable.
   readonly property bool direct: dirOn && Ssl.DIR_BUS[first] === bus
   readonly property bool locked: following || direct
-  readonly property bool silent: Ssl.isOff(level) || (inMix && c.mute) || following
+  readonly property bool silent: Ssl.isOff(level) || (viewMix && c.mute)
   readonly property bool canLink: douze.has("ui") && !!strip.pair
     && (strip.linked || strip.pair[0] === first)
   // Pan on the main mix, or (douze `send_pan`) of the send to the aux bus.
   readonly property bool canSendPan: !inMix && douze.has("send_pan")
-  readonly property real pan: inMix
+  readonly property real pan: viewMix
     ? (strip.linked ? Ssl.linkedPan(st, strip.pair) : Number(c.pan) || 0)
-    : (strip.linked ? Ssl.pairPan(Ssl.sendPan(st, ids[0], bus), Ssl.sendPan(st, ids[1], bus))
-                    : Ssl.sendPan(st, first, bus))
+    : (strip.linked ? Ssl.pairPan(Ssl.sendPan(st, ids[0], viewBus), Ssl.sendPan(st, ids[1], viewBus))
+                    : Ssl.sendPan(st, first, viewBus))
 
   function each(fn) {
     for (var i = 0; i < ids.length; i++) fn(ids[i], i)
@@ -191,17 +195,16 @@ Rectangle {
     Text {
       Layout.fillWidth: true
       horizontalAlignment: Text.AlignHCenter
-      text: root.following ? "follows MIX 1-2"
-        : root.direct ? "DIR → " + (Ssl.busById(root.bus) || { name: "" }).name
+      text: root.direct ? "DIR → " + (Ssl.busById(root.bus) || { name: "" }).name
         : Ssl.fmtDb(root.level) + " dB"
-      color: root.silent ? root.term.dim : root.term.foreground
+      color: root.silent ? root.term.dim : root.following ? root.term.accent : root.term.foreground
       font.family: root.term.font
       font.pixelSize: root.term.small
     }
 
     HSlider {
       Layout.fillWidth: true
-      visible: root.inMix || root.canSendPan
+      visible: root.viewMix || root.canSendPan
       enabled: !root.locked
       opacity: enabled ? 1 : 0.4
       term: root.term
@@ -211,7 +214,7 @@ Rectangle {
       step: 1
       reset: 0
       value: root.pan
-      valueText: Ssl.fmtSendPan(root.pan, root.bus)
+      valueText: Ssl.fmtSendPan(root.pan, root.viewBus)
       onMoved: v => root.setPan(v)
     }
 
@@ -245,8 +248,8 @@ Rectangle {
         term: root.term
         size: root.term.small
         // on/off for this source in the selected bus's own mix
-        text: (Ssl.isOff(root.level) ? "OFF " : "ON ") + (Ssl.busById(root.bus) || { name: "" }).name
-        checked: !Ssl.isOff(root.level)
+        text: (root.silent ? "OFF " : "ON ") + (Ssl.busById(root.bus) || { name: "" }).name
+        checked: !root.silent
         onClicked: root.each(id => root.douze.api({ cmd: "route", ch: id, bus: root.bus, level: Ssl.isOff(root.level) ? 0 : "off" }))
       }
     }

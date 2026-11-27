@@ -57,7 +57,8 @@ usual. The **apps** page talks to PipeWire directly.
 
 ### Mixer page (tab 1)
 
-- **Input strips**: Analog 1–4, each with **48V**, **LINE** (instrument/line),
+- **Input strips**: Analog 1–4 (four combo inputs, the first two with the extra
+  Hi-Z input on the front), each with **48V**, **LINE** (instrument/line),
   **HPF** and **Ø** (polarity) keys.
 - **Talkback strip**: the built-in talkback mic's meter and the **TALK** key.
 - **Playback strips**: Playback 1-2 (the computer's main output) and Playback
@@ -95,6 +96,16 @@ but not the first. Volume, mute and meters work
 with any sound card; the SSL output choices need douze's stereo outputs (see
 [Installation](#installation)).
 
+### Talkback page (tab 3)
+
+How loud the built-in talkback mic is on each output, one strip per output with
+its own fader (−60 … +12 dB) and **ON/OFF** key: **HP A**, **HP B** and **LINE
+3-4**, or **OUT 3** and **OUT 4** each while Line 3-4 is split on the mixer page.
+OFF keeps the talkback out of that output. The card adds the talkback after its
+mixer, so only these levels change it. The MIC strip has the **TALK** key and the
+mic meter. Levels are stored and sent again whenever douze starts. Needs a douze
+with the `talkback` command.
+
 ### Opening the mixer
 
 - the three-fader icon in the bar (click again to close);
@@ -116,7 +127,7 @@ PipeWire 1.6. douze itself was developed on firmware 1.44.
 | Cue-mix sends, FOLLOW / CUT / MONO, stereo link | tested |
 | Talkback meter, front-panel **gui** button | tested on firmware 1.41 only |
 | ADAT 1–8 | **experimental**: douze's presumed mixer slots, never tested with an optical source |
-| Talkback level and routing | not adjustable: they live in the card's firmware (the vendor app's talkback trim sends nothing to the card either) |
+| Talkback level per output (talkback page) | HP A right measured on a card; HP A left, HP B and Line 3-4 follow the same control but are **untested** |
 
 Your firmware version is the `bcdDevice` of USB device `31e9:0005`
 (`cat /sys/bus/usb/devices/*/bcdDevice` next to `idProduct` `0005`).
@@ -344,12 +355,15 @@ The **AUX bar** under the row controls the selected bus:
   level 1 dB every 0.25 s to the level the output had before. The limits are in
   `ROLES` in `Ssl.js`. Line outputs have no headphone amplifier, so use a
   headphone amp or high-impedance headphones.
+- A bus that follows MIX 1-2 shows the main mix on its strips (levels, pan and
+  on/off), locked, since that is what it plays.
 - **FOLLOW** without PHONES: turning it on first caps the output at −20 dB if
   it was higher or never set.
 
 ### Monitoring column
 
-- The four meter pairs show what reaches the Monitor, HP A, HP B and Line 3-4
+- The meters show what reaches the Monitor, HP A, HP B and Line 3-4 (OUT 3 and
+  OUT 4 get a bar each while they are split)
   outputs.
 - The tall **MON** fader is the monitor output level. It shows *(not set)*
   until you first move it; until then the card keeps its own level.
@@ -416,7 +430,7 @@ same pair, and the mixer state (douze) keeps the routing.
 
 | Key | Action |
 | --- | --- |
-| `1` / `2`, Tab / Shift+Tab | mixer / apps page |
+| `1` / `2` / `3`, Tab / Shift+Tab | mixer / apps / talkback page |
 | ← / → | previous / next fader bus (mixer page) |
 | Esc | close (or leave the profile name field) |
 | Enter (in the name field) | save as a new profile |
@@ -536,9 +550,10 @@ before restarting.
 **ALT does nothing**: ALT switches to the alternate speakers, so it needs
 **ALT SPK** on (and the card doesn't report ALT presses until it is).
 
-**Talkback is uneven or one-sided**: its routing is fixed in the card's
-firmware. **MONO** on the headphone bus (AUX bar) puts it in both ears, along
-with the music.
+**Talkback is uneven or one-sided**: set its level per output on the talkback
+page. HP A's right side used to come out of the card about 19 dB louder than the
+left; douze now sends 0 dB to it on every start, so update douze if you still
+see it.
 
 **Plugin code changes don't appear** (development): the overlay stays loaded
 for speed; run `omarchy restart shell`.
@@ -576,7 +591,8 @@ The plugin is plain QML plus one Python helper:
 | `SslView.qml` | page layout, header, tabs, keys |
 | `Douze.qml` | douze client: state, ordered command queue, event stream, `_features` |
 | `Ssl.js` | the SSL 12 model: channels, buses, meter indices, fader taper |
-| `SslStrip.qml`, `TalkbackStrip.qml`, `AuxBar.qml`, `MonitorSection.qml`, `ProfileBar.qml` | mixer page parts |
+| `SslStrip.qml`, `TalkbackStrip.qml`, `AuxBar.qml`, `LinkToggle.qml`, `MonitorSection.qml`, `ProfileBar.qml` | mixer page parts |
+| `TalkbackPage.qml` | talkback page |
 | `AppsPage.qml`, `NodeStrip.qml`, `PeakMeter.qml`, `Mixer.js` | apps page |
 | `bin/omarchy360-route` | per-app output listing and moving (pactl) |
 | `DbFader.qml`, `VolumeFader.qml`, `HSlider.qml`, `LevelMeter.qml`, `TermButton.qml`, `Term.qml` | controls and theme tokens |

@@ -5,10 +5,10 @@
 // calibration of the sub 09 meter frame.
 
 var CHANNELS = [
-  { id: "1", name: "ANALOG 1", sub: "mic", preamp: 0, meters: [0] },
-  { id: "2", name: "ANALOG 2", sub: "mic", preamp: 1, meters: [1] },
-  { id: "3", name: "ANALOG 3", sub: "line/inst", preamp: 2, meters: [2] },
-  { id: "4", name: "ANALOG 4", sub: "line/inst", preamp: 3, meters: [3] },
+  { id: "1", name: "ANALOG 1", sub: "combo · hi-z", preamp: 0, meters: [0] },
+  { id: "2", name: "ANALOG 2", sub: "combo · hi-z", preamp: 1, meters: [1] },
+  { id: "3", name: "ANALOG 3", sub: "combo", preamp: 2, meters: [2] },
+  { id: "4", name: "ANALOG 4", sub: "combo", preamp: 3, meters: [3] },
   // ADAT 1-8: douze's presumed matrix slots 14-21 and meter words 4-11 (both
   // silent until something feeds the optical input).
   { id: "a1", name: "ADAT 1", sub: "optical", adat: true, meters: [4] },
@@ -210,6 +210,16 @@ function busMode(st, master, mode) {
   return m === undefined ? undefined : !!m
 }
 
+// Meter bars per bus. With Line 3-4 split into two mono outputs, OUT 3 and
+// OUT 4 get a bar each (meter words 14 and 15) instead of one L/R pair.
+function busMeters(st, hasLine4) {
+  if (!hasLine4 || line34Stereo(st)) return BUS_METERS
+  return BUS_METERS.filter(m => m.name !== "L 3-4").concat([
+    { name: "OUT 3", meters: [14] },
+    { name: "OUT 4", meters: [15] }
+  ])
+}
+
 var BUS_METERS = [
   { name: "MON", meters: [20, 21] },
   { name: "HP A", meters: [16, 17] },
@@ -332,4 +342,31 @@ var ROLES = { monitors: { safe: -20, max: 12 }, phones: { safe: -36, max: -24 } 
 function outRole(st, master) {
   var r = st && st.ui && st.ui.outRole ? st.ui.outRole[master] : undefined
   return r === "phones" ? "phones" : "monitors"
+}
+
+// Talkback gain per output (douze `talkback`: sub 06 control 8, one instance per
+// output side). One row per output: it sets both sides, since a left/right
+// difference is only the card's own HP A anomaly, which douze already fixes.
+// Only HP A right has been measured on a card.
+var TALK_HP = [
+  { label: "HP A", sides: ["hp-a-l", "hp-a-r"] },
+  { label: "HP B", sides: ["hp-b-l", "hp-b-r"] }
+]
+
+// Rows of the talkback page. LINE 3-4 follows the same choice as the mixer:
+// joined = one stereo output, otherwise OUT 3 and OUT 4 each get their own
+// talkback (two mono headphones, say, for two musicians).
+function talkOuts(st, hasLine4) {
+  if (!hasLine4 || line34Stereo(st))
+    return TALK_HP.concat([{ label: "LINE 3-4", sides: hasLine4 ? ["line34", "line4"] : ["line34"] }])
+  return TALK_HP.concat([{ label: "OUT 3", sides: ["line34"] }, { label: "OUT 4", sides: ["line4"] }])
+}
+
+// "off" (every side off), a dB number (the quietest side), or undefined when
+// no side was ever set (the card's own default).
+function talkLevel(st, sides) {
+  var v = sides.map(s => st && st.talkback ? st.talkback[s] : undefined)
+  if (v.every(x => typeof x === "string")) return "off"
+  var n = v.filter(x => typeof x === "number")
+  return n.length ? Math.min.apply(null, n) : undefined
 }
