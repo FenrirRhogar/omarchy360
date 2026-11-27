@@ -190,7 +190,7 @@ Item {
       Layout.fillWidth: true
       wrapMode: Text.WordWrap
       text: "0 dB is the card's own level, up to +12 dB for a louder talkback (mind the headphones); off keeps it out of that output. "
-          + "Tested on HP A only: the other outputs are presumed to behave the same. "
+          + "Tested on every output side except HP A left. "
           + "OUT 3 and OUT 4 have their own strip while they are split on the mixer page. "
           + "Hold TALK (or the front-panel key) and speak to hear it."
       color: root.term.dim

@@ -129,7 +129,7 @@ PipeWire 1.6. douze itself was developed on firmware 1.44.
 | Cue-mix sends, FOLLOW / CUT / MONO, stereo link | tested |
 | Talkback meter, front-panel **gui** button | tested on firmware 1.41 only |
 | ADAT 1–8 | **experimental**: douze's presumed mixer slots, never tested with an optical source |
-| Talkback level per output (talkback page) | HP A right measured on a card; HP A left, HP B and Line 3-4 follow the same control but are **untested** |
+| Talkback level per output (talkback page) | measured on a card for HP A right, HP B and Line 3-4 (each side on its own); HP A left follows the same control but is **untested** |
 
 Your firmware version is the `bcdDevice` of USB device `31e9:0005`
 (`cat /sys/bus/usb/devices/*/bcdDevice` next to `idProduct` `0005`).
