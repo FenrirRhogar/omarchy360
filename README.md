@@ -139,12 +139,13 @@ Your firmware version is the `bcdDevice` of USB device `31e9:0005`
   `pactl list cards short`, or switch it in the Omarchy audio panel /
   `pavucontrol` → Configuration.
 - **douze** with the extensions this plugin uses (`bus_modes`, `ui`, `gui`,
-  `adat`, `line4`, `send_pan`). They have been proposed upstream in
-  [xenicle/douze#1](https://github.com/xenicle/douze/pull/1). Until they are merged,
-  install the `omarchy360` branch of
-  [FenrirRhogar/douze](https://github.com/FenrirRhogar/douze/tree/omarchy360).
-  With a stock douze the plugin still works, minus stereo link, ADAT,
-  FOLLOW / CUT / MONO and the **gui** button, which it hides.
+  `adat`, `line4`, `send_pan`). They were merged upstream from
+  [xenicle/douze#1](https://github.com/xenicle/douze/pull/1), so a current
+  `main` of [xenicle/douze](https://github.com/xenicle/douze) has them; use
+  `9af049d` or later. The **talkback page** also needs a `talkback` command that
+  douze does not have yet: without it that page says so and the rest of the
+  plugin works. With an older douze the plugin still works, minus stereo link,
+  ADAT, FOLLOW / CUT / MONO and the **gui** button, which it hides.
 - `python` and `python-pyusb` (for douze), `curl`, `pactl` (`libpulse`), and
   the PipeWire tools `pw-record`, `pw-link` and `pw-dump` (Arch: `pipewire` and
   `pipewire-audio`). All but pyusb are present on Omarchy.

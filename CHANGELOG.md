@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-11-27
 
 - **Talkback page** (tab 3): level (−60 … +12 dB) and on/off for the built-in
   mic on each output (HP A, HP B, LINE 3-4 or OUT 3 / OUT 4), through douze's new
