@@ -145,8 +145,9 @@ Your firmware version is the `bcdDevice` of USB device `31e9:0005`
   [xenicle/douze#1](https://github.com/xenicle/douze/pull/1), so a current
   `main` of [xenicle/douze](https://github.com/xenicle/douze) has them; use
   `9af049d` or later. The **talkback page** also needs a `talkback` command that
-  douze does not have yet: without it that page says so and the rest of the
-  plugin works. With an older douze the plugin still works, minus stereo link,
+  douze does not have yet (proposed in
+  [xenicle/douze#2](https://github.com/xenicle/douze/pull/2)): without it that
+  page says so and the rest of the plugin works. With an older douze the plugin still works, minus stereo link,
   ADAT, FOLLOW / CUT / MONO and the **gui** button, which it hides.
 - `python` and `python-pyusb` (for douze), `curl`, `pactl` (`libpulse`), and
   the PipeWire tools `pw-record`, `pw-link` and `pw-dump` (Arch: `pipewire` and
