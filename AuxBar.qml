@@ -28,16 +28,6 @@ Rectangle {
   border.width: 1
   border.color: term.dim
 
-  // Pull an output's level down to its role's safe value if it is higher or unknown.
-  function capLevel(masters) {
-    masters.forEach(m => {
-      var safe = Ssl.ROLES[Ssl.outRole(st, m)].safe
-      var lvl = Ssl.master(st, m)
-      if (lvl === undefined || lvl > safe)
-        douze.api({ cmd: "master", bus: m, db: safe })
-    })
-  }
-
   // Level an output had before it went to PHONES, so SPEAKERS can ramp back to it.
   function prevLevel(masters) {
     var v = masters.map(m => st && st.ui && st.ui.outPrev ? st.ui.outPrev[m] : undefined)
@@ -70,9 +60,17 @@ Rectangle {
       var roles = Object.assign({}, st && st.ui && st.ui.outRole ? st.ui.outRole : {})
       pair.forEach(m => roles[m] = phones ? "phones" : "monitors")
       douze.api({ cmd: "ui", key: "outRole", value: roles })
-      if (lv.length) pair.forEach(m => douze.api({ cmd: "master", bus: m, db: Math.min.apply(null, lv) }))
       var f = Ssl.busMode(st, "line34", "follow") === true
-      douze.api({ cmd: "bus", bus: "line4", mode: "follow", on: f })
+      var safe = Ssl.ROLES[phones ? "phones" : "monitors"].safe
+      if (f) {
+        // OUT 4 is about to play the main mix: both jacks go to a safe level.
+        var level = Math.min.apply(null, lv.concat([safe]))
+        douze.api({ cmd: "master", bus: "line34", db: level })
+        douze.followOn("line4", level)
+      } else {
+        if (lv.length) pair.forEach(m => douze.api({ cmd: "master", bus: m, db: Math.min.apply(null, lv) }))
+        douze.api({ cmd: "bus", bus: "line4", mode: "follow", on: false })
+      }
     }
     douze.api({ cmd: "ui", key: "line34Mode", value: stereo ? "stereo" : "mono" })
   }
@@ -91,12 +89,12 @@ Rectangle {
     checkedColor: mode === "cut" ? root.term.urgent : root.term.accent
     onClicked: {
       var turningOn = key.on !== true
-      // FOLLOW makes this output play the whole main mix at its own level, so
-      // cap the level first: the jump from a quiet cue mix can be very loud.
-      if (key.mode === "follow" && turningOn) {
-        root.capLevel(key.masters)
-      }
-      key.masters.forEach(m => root.douze.api({ cmd: "bus", bus: m, mode: key.mode, on: turningOn }))
+      // FOLLOW makes this output play the whole main mix at its own level, which
+      // can be a very loud jump from a quiet cue mix: see Douze.followOn.
+      if (key.mode === "follow" && turningOn)
+        key.masters.forEach(m => root.douze.followOn(m, Ssl.ROLES[Ssl.outRole(root.st, m)].safe))
+      else
+        key.masters.forEach(m => root.douze.api({ cmd: "bus", bus: m, mode: key.mode, on: turningOn }))
     }
   }
 

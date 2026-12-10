@@ -57,18 +57,32 @@ Item {
   property var queue: []
   property bool busy: false
 
-  function api(cmd) {
-    queue.push(cmd)
+  function api(cmd, then) {
+    queue.push({ cmd: cmd, then: then })
     if (!busy) next()
   }
 
+  // FOLLOW plays the whole main mix at the output's own level. The level is
+  // therefore written first (never raised above `safe`) and FOLLOW is only sent
+  // once douze confirms that write. It is always rewritten: douze stores a
+  // level before writing the card, so its state alone proves nothing.
+  function followOn(master, safe) {
+    var lvl = Ssl.master(st, master)
+    var db = typeof lvl === "number" ? Math.min(lvl, safe) : safe
+    api({ cmd: "master", bus: master, db: db }, ok => {
+      if (ok) queue.unshift({ cmd: { cmd: "bus", bus: master, mode: "follow", on: true } })
+      else error = "FOLLOW left off: could not lower the " + master + " level first"
+    })
+  }
+
   function next() {
-    var cmd = queue.shift()
-    if (!cmd) {
+    var item = queue.shift()
+    if (!item) {
       busy = false
       return
     }
     busy = true
+    var cmd = item.cmd
     request("POST", "/api", cmd, r => {
       if (r && r.ok) {
         root.st = r.state
@@ -76,6 +90,7 @@ Item {
       } else if (r) {
         root.error = (r.error || "error") + " (" + cmd.cmd + ")"
       }
+      if (item.then) item.then(!!(r && r.ok))
       root.next()
     })
   }
@@ -93,7 +108,7 @@ Item {
       off.forEach(m => api({ cmd: "bus", bus: m, mode: "follow", on: false }))
       if (off.length) taken[ch] = off
     } else if (taken[ch]) {
-      taken[ch].forEach(m => api({ cmd: "bus", bus: m, mode: "follow", on: true }))
+      taken[ch].forEach(m => followOn(m, Ssl.ROLES[Ssl.outRole(st, m)].safe))
       delete taken[ch]
     }
     if (has("ui")) api({ cmd: "ui", key: "dirFollow", value: taken })

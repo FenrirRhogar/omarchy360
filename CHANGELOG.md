@@ -1,11 +1,19 @@
 # Changelog
 
+## 0.5.1 — 2026-12-10
+
+- FOLLOW is only switched on after douze confirms the output level was lowered,
+  and the same cap now applies when switching DIR off or joining OUT 3-4
+  (reported in marketplace review).
+- README: the loud HP A side differs between cards and douze does not correct it
+  by itself; set HP A on the talkback page once.
+
 ## 0.5.0 — 2026-11-27
 
 - **Talkback page** (tab 3): level (−60 … +12 dB) and on/off for the built-in
   mic on each output (HP A, HP B, LINE 3-4 or OUT 3 / OUT 4), through douze's new
-  `talkback` command (sub 06, control 8). HP A right no longer comes out about
-  19 dB louder than the left. Tested on a card for every output side.
+  `talkback` command (sub 06, control 8). It can also even out the HP A side
+  that some cards play about 19 dB louder. Tested on a card for every output side.
 - LINE 3-4 split: OUT 3 and OUT 4 get their own meter bar in the monitoring
   column and their own talkback strip. The stereo/mono toggle sits at the right
   of the header, after CUT and MONO.

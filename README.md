@@ -363,6 +363,9 @@ The **AUX bar** under the row controls the selected bus:
   on/off), locked, since that is what it plays.
 - **FOLLOW** without PHONES: turning it on first caps the output at −20 dB if
   it was higher or never set.
+- Every way FOLLOW turns on (its key, switching DIR off, joining OUT 3-4) writes
+  that level first and sends FOLLOW only after douze confirms it. If the write
+  fails, FOLLOW stays off and the header shows why.
 
 ### Monitoring column
 
@@ -554,10 +557,10 @@ before restarting.
 **ALT does nothing**: ALT switches to the alternate speakers, so it needs
 **ALT SPK** on (and the card doesn't report ALT presses until it is).
 
-**Talkback is uneven or one-sided**: set its level per output on the talkback
-page. HP A's right side used to come out of the card about 19 dB louder than the
-left; douze now sends 0 dB to it on every start, so update douze if you still
-see it.
+**Talkback is uneven or one-sided**: on some cards one side of HP A comes out
+about 19 dB louder with TALK on (which side differs from card to card). Set
+**HP A** to 0 dB on the talkback page: it writes both sides and douze sends the
+level again on every start.
 
 **Plugin code changes don't appear** (development): the overlay stays loaded
 for speed; run `omarchy restart shell`.
