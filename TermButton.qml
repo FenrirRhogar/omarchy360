@@ -11,6 +11,11 @@ Rectangle {
   property int size: term.size
 
   signal clicked()
+  // For keys that care how long they are held: down, then up or aborted
+  // (dragged off and let go, or the grab was taken away).
+  signal down()
+  signal up()
+  signal aborted()
 
   implicitWidth: label.implicitWidth + 8
   implicitHeight: label.implicitHeight + 2
@@ -31,5 +36,8 @@ Rectangle {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
+    onPressed: root.down()
+    onReleased: containsMouse ? root.up() : root.aborted()
+    onCanceled: root.aborted()
   }
 }

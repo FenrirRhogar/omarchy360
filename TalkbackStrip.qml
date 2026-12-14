@@ -42,13 +42,11 @@ Rectangle {
 
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.term.dim }
 
-    TermButton {
+    TalkKey {
       Layout.fillWidth: true
       term: root.term
+      douze: root.douze
       size: root.term.small
-      text: "TALK"
-      checked: root.talking
-      onClicked: root.douze.api({ cmd: "mon", name: "talk", on: !root.talking })
     }
 
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.term.dim }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-15
+
+- The on-screen TALK key works like the front-panel one: a click latches
+  talkback, holding it is momentary (reported in marketplace review).
+
 ## 0.5.1 — 2026-12-10
 
 - FOLLOW is only switched on after douze confirms the output level was lowered,

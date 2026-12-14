@@ -88,13 +88,11 @@ Item {
             font.pixelSize: root.term.small
           }
           Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.term.dim }
-          TermButton {
+          TalkKey {
             Layout.fillWidth: true
             term: root.term
+            douze: root.douze
             size: root.term.small
-            text: "TALK"
-            checked: root.talking
-            onClicked: root.douze.api({ cmd: "mon", name: "talk", on: !root.talking })
           }
           Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.term.dim }
           LevelMeter {
@@ -192,7 +190,7 @@ Item {
       text: "0 dB is the card's own level, up to +12 dB for a louder talkback (mind the headphones); off keeps it out of that output. "
           + "Each output side is tested on the card. "
           + "OUT 3 and OUT 4 have their own strip while they are split on the mixer page. "
-          + "Hold TALK (or the front-panel key) and speak to hear it."
+          + "TALK (on screen or the front-panel key): click to switch it on or off, or hold it to talk only while held."
       color: root.term.dim
       font.family: root.term.font
       font.pixelSize: root.term.small
